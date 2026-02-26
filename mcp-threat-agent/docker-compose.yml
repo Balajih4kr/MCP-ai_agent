@@ -1,0 +1,89 @@
+version: "3.9"
+
+# ── MCP Threat-Agent Stack ───────────────────────────────────────────────────
+# Services:
+#   agent       – core monitoring + FastAPI (port 8000)
+#   dashboard   – Flask dashboard SPA  (port 8080)
+#   wg-agent    – WireGuard VPN sidecar
+# ─────────────────────────────────────────────────────────────────────────────
+
+networks:
+  mcp-internal:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  agent-data:
+  agent-logs:
+
+services:
+
+  # ── Core agent + API ───────────────────────────────────────────────────────
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mcp-threat-agent:latest
+    container_name: mcp-agent
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN      # iptables
+      - SYS_PTRACE     # process inspection
+    pid: host          # access host process table
+    network_mode: host # access host network interfaces
+    environment:
+      - API_SECRET_KEY=${API_SECRET_KEY:-changeme-override-in-production}
+      - DASHBOARD_USER=${DASHBOARD_USER:-admin}
+      - DASHBOARD_PASSWORD_HASH=${DASHBOARD_PASSWORD_HASH:-changeme}
+      - SLACK_WEBHOOK_URL=${SLACK_WEBHOOK_URL:-}
+      - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL:-}
+      - GENERIC_WEBHOOK_URL=${GENERIC_WEBHOOK_URL:-}
+      - WG_SERVER_ENDPOINT=${WG_SERVER_ENDPOINT:-}
+      - WG_CLIENT_PRIVATE_KEY=${WG_CLIENT_PRIVATE_KEY:-}
+      - WG_SERVER_PUBLIC_KEY=${WG_SERVER_PUBLIC_KEY:-}
+    volumes:
+      - agent-data:/var/lib/mcp-agent
+      - agent-logs:/var/log
+      - /var/log:/host/var/log:ro  # mount host logs read-only
+      - ./config/config.yaml:/app/config/config.yaml:ro
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  # ── Dashboard ──────────────────────────────────────────────────────────────
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mcp-threat-agent:latest
+    container_name: mcp-dashboard
+    restart: unless-stopped
+    command: python dashboard/server.py
+    environment:
+      - DASHBOARD_PORT=8080
+    networks:
+      - mcp-internal
+    ports:
+      - "8080:8080"
+    depends_on:
+      - agent
+    volumes:
+      - ./dashboard:/app/dashboard:ro
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

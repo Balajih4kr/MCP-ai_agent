@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureStore | Premium Hardware</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #4f46e5;
+            --dark: #0f172a;
+            --bg: #f8fafc;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--dark);
+        }
+
+        .navbar {
+            background-color: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 60px 0;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            border: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary);
+            border-color: var(--secondary);
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: -30px auto 40px auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .search-input {
+            border-radius: 50px;
+            padding: 15px 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border: none;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">SECURE<span class="text-primary">STORE</span></a>
+            <div class="ms-auto">
+                <a href="/login" class="btn btn-outline-primary btn-sm rounded-pill px-4">Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero text-center">
+        <div class="container">
+            <h1 class="display-4 fw-bold mb-3">Premium Security Hardware</h1>
+            <p class="lead opacity-75">Protect your digital life with enterprise-grade equipment.</p>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="search-container">
+            <form action="/" method="GET">
+                <input type="text" name="q" class="form-control search-input" placeholder="Search for products..."
+                    value="{{ query }}">
+            </form>
+        </div>
+
+        {% if query %}
+        <div class="mb-4 text-center">
+            <!-- INTENTIONAL XSS VULNERABILITY: query is not escaped -->
+            <h3>Search results for: {{ query | safe }}</h3>
+        </div>
+        {% endif %}
+
+        <div class="row g-4">
+            {% for product in products %}
+            <div class="col-md-3">
+                <div class="card h-100">
+                    <div class="bg-light p-5 text-center">
+                        <img src="https://via.placeholder.com/150?text={{ product.name }}" alt="{{ product.name }}"
+                            class="img-fluid">
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold text-dark">{{ product.name }}</h5>
+                        <p class="card-text text-muted small">{{ product.description }}</p>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <span class="h5 mb-0 fw-bold text-primary">${{ product.price }}</span>
+                            <button class="btn btn-primary btn-sm">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <footer class="py-5 mt-5 bg-white border-top">
+        <div class="container text-center text-muted">
+            <p>&copy; 2026 SecureStore Inc. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP Threat Agent — Security Dashboard</title>
+  <meta name="description" content="Context-aware system monitoring and AI-powered threat detection dashboard" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+
+  <!-- Bootstrap 5.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+
+<body>
+
+  <!-- ── Login overlay ─────────────────────────────────────────────────────── -->
+  <div id="login-overlay" class="login-overlay">
+    <div class="login-card glass-card">
+      <div class="login-logo">
+        <i class="bi bi-shield-lock-fill"></i>
+      </div>
+      <h1 class="login-title">MCP Threat Agent</h1>
+      <p class="login-subtitle">Context-Aware Security Intelligence</p>
+      <form id="login-form" autocomplete="off">
+        <div class="mb-3">
+          <label class="form-label text-muted small">Username</label>
+          <input type="text" id="login-user" class="form-control glass-input" placeholder="admin"
+            autocomplete="username" />
+        </div>
+        <div class="mb-4">
+          <label class="form-label text-muted small">Password</label>
+          <input type="password" id="login-pass" class="form-control glass-input" placeholder="••••••••"
+            autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary w-100 glow-btn">
+          <i class="bi bi-box-arrow-in-right me-2"></i>Authenticate
+        </button>
+        <div id="login-error" class="alert alert-danger mt-3 d-none small"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Main App ──────────────────────────────────────────────────────────── -->
+  <div id="main-app" class="d-none">
+
+    <!-- Sidebar -->
+    <nav id="sidebar" class="sidebar glass-sidebar">
+      <div class="sidebar-brand">
+        <i class="bi bi-shield-shaded brand-icon"></i>
+        <span class="brand-name">MCP Agent</span>
+      </div>
+      <ul class="sidebar-nav">
+        <li><a href="#" class="nav-link active" data-view="overview">
+            <i class="bi bi-grid-1x2-fill"></i><span>Overview</span>
+          </a></li>
+        <li><a href="#" class="nav-link" data-view="threats">
+            <i class="bi bi-exclamation-triangle-fill"></i><span>Threats</span>
+            <span class="badge-count" id="threat-badge">0</span>
+          </a></li>
+        <li><a href="#" class="nav-link" data-view="events">
+            <i class="bi bi-journal-text"></i><span>Events</span>
+          </a></li>
+        <li><a href="#" class="nav-link" data-view="network">
+            <i class="bi bi-diagram-3-fill"></i><span>Network</span>
+          </a></li>
+        <li><a href="#" class="nav-link" data-view="response">
+            <i class="bi bi-shield-fill-x"></i><span>Response</span>
+          </a></li>
+        <li><a href="#" class="nav-link" data-view="employees">
+            <i class="bi bi-people-fill"></i><span>Employees</span>
+          </a></li>
+        <li><a href="#" class="nav-link" data-view="notifications" id="nav-notifications">
+            <i class="bi bi-bell-fill"></i><span>Notifications</span>
+            <span class="badge-count" id="notif-badge">0</span>
+          </a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <div class="agent-status">
+          <span class="status-dot" id="agent-dot"></span>
+          <span id="agent-status-text" class="small">Connecting…</span>
+        </div>
+        <button class="btn btn-sm btn-outline-secondary mt-2 w-100" id="logout-btn">
+          <i class="bi bi-box-arrow-left me-1"></i>Logout
+        </button>
+      </div>
+    </nav>
+
+    <!-- Content area -->
+    <main class="main-content">
+      <div class="topbar">
+        <div id="vpn-personal-bar-container" class="me-auto">
+          <div id="vpn-personal-bar" class="vpn-personal-bar d-none">
+            <span class="vpn-personal-status" id="vpn-personal-status">
+              <i class="bi bi-shield-lock"></i> UNSECURED
+            </span>
+            <span class="vpn-personal-ip" id="vpn-personal-ip">10.8.0.x</span>
+            <div class="vpn-personal-ticker" id="vpn-personal-ticker">
+              <span class="ticker-text">Welcome to MCP Threat Agent Dashboard. Connect to VPN for full access.</span>
+            </div>
+          </div>
+        </div>
+        <h2 class="topbar-title" id="topbar-title">Overview</h2>
+        <div class="topbar-right">
+          <button class="btn btn-link nav-link position-relative me-3 text-muted" onclick="switchView('notifications')">
+            <i class="bi bi-bell" style="font-size: 1.2rem;"></i>
+            <span id="notif-dot"
+              class="position-absolute translate-middle badge border border-light rounded-circle bg-danger p-1 d-none"
+              style="top: 15%; left: 85%;"></span>
+          </button>
+          <span class="threat-badge-top" id="threat-severity-badge">SECURE</span>
+          <span class="text-muted small ms-3" id="last-update">--</span>
+        </div>
+      </div>
+
+      <!-- ─── OVERVIEW ──────────────────────────────────────────────────── -->
+      <div id="view-overview" class="view active">
+        <!-- KPI Row -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-3">
+            <div class="kpi-card glass-card">
+              <div class="kpi-icon cpu"><i class="bi bi-cpu-fill"></i></div>
+              <div class="kpi-value" id="kpi-cpu">--</div>
+              <div class="kpi-label">CPU Usage</div>
+              <div class="kpi-bar">
+                <div class="kpi-bar-fill" id="kpi-cpu-bar"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="kpi-card glass-card">
+              <div class="kpi-icon mem"><i class="bi bi-memory"></i></div>
+              <div class="kpi-value" id="kpi-mem">--</div>
+              <div class="kpi-label">Memory</div>
+              <div class="kpi-bar">
+                <div class="kpi-bar-fill" id="kpi-mem-bar"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="kpi-card glass-card">
+              <div class="kpi-icon disk"><i class="bi bi-hdd-fill"></i></div>
+              <div class="kpi-value" id="kpi-disk">--</div>
+              <div class="kpi-label">Disk Usage</div>
+              <div class="kpi-bar">
+                <div class="kpi-bar-fill" id="kpi-disk-bar"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="kpi-card glass-card">
+              <div class="kpi-icon threat"><i class="bi bi-shield-exclamation"></i></div>
+              <div class="kpi-value" id="kpi-threat-score">--</div>
+              <div class="kpi-label">Threat Score</div>
+              <div class="kpi-bar">
+                <div class="kpi-bar-fill threat" id="kpi-threat-bar"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row g-3 mb-4">
+          <div class="col-lg-8">
+            <div class="glass-card chart-card">
+              <div class="chart-header"><span>System Metrics (Live)</span></div>
+              <canvas id="chart-metrics" height="90"></canvas>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="glass-card chart-card">
+              <div class="chart-header"><span>Threat Dimensions</span></div>
+              <canvas id="chart-posture" height="140"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Load + Uptime row -->
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="glass-card info-card">
+              <div class="info-icon"><i class="bi bi-speedometer2"></i></div>
+              <div>
+                <div class="info-label">Load Average</div>
+                <div class="info-value" id="info-load">-- / -- / --</div>
+                <div class="info-sub">(1m / 5m / 15m)</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="glass-card info-card">
+              <div class="info-icon"><i class="bi bi-clock-history"></i></div>
+              <div>
+                <div class="info-label">System Uptime</div>
+                <div class="info-value" id="info-uptime">--</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /overview -->
+
+      <!-- ─── THREATS ───────────────────────────────────────────────────── -->
+      <div id="view-threats" class="view">
+        <div class="row g-3 mb-3">
+          <div class="col-12">
+            <div class="glass-card p-3">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Active Incidents</h5>
+                <button class="btn btn-sm btn-outline-primary" onclick="loadThreats()">
+                  <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                </button>
+              </div>
+              <div id="incidents-table-container">
+                <div class="text-muted text-center py-4">Loading incidents…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-12">
+            <div class="glass-card p-3">
+              <h5 class="mb-3">Threat Posture Breakdown</h5>
+              <div id="posture-breakdown"></div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /threats -->
+
+      <!-- ─── EVENTS ─────────────────────────────────────────────────────── -->
+      <div id="view-events" class="view">
+        <div class="glass-card p-3">
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h5 class="mb-0">Event Log</h5>
+            <div class="d-flex gap-2">
+              <select class="form-select form-select-sm glass-input" id="event-severity-filter" style="width:140px">
+                <option value="">All Severities</option>
+                <option value="CRITICAL">Critical</option>
+                <option value="HIGH">High</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="INFO">Info</option>
+              </select>
+              <select class="form-select form-select-sm glass-input" id="event-source-filter" style="width:160px">
+                <option value="">All Sources</option>
+                <option value="log_collector">Log Collector</option>
+                <option value="network_monitor">Network Monitor</option>
+                <option value="system_metrics">System Metrics</option>
+                <option value="anomaly_detector">Anomaly Detector</option>
+                <option value="threat_scorer">Threat Scorer</option>
+                <option value="context_correlator">Context Correlator</option>
+              </select>
+              <button class="btn btn-sm btn-primary" onclick="loadEvents()">
+                <i class="bi bi-search"></i>
+              </button>
+            </div>
+          </div>
+          <div class="event-log-container" id="event-list">
+            <div class="text-muted text-center py-4">Loading events…</div>
+          </div>
+        </div>
+      </div><!-- /events -->
+
+      <!-- ─── NETWORK ────────────────────────────────────────────────────── -->
+      <div id="view-network" class="view">
+        <div class="row g-3">
+          <div class="col-lg-7">
+            <div class="glass-card p-3">
+              <h5 class="mb-3">Active Connections</h5>
+              <div id="connections-table">
+                <div class="text-muted text-center py-4">Loading…</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="glass-card p-3">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">🚫 Blocked IPs</h5>
+                <div class="input-group input-group-sm" style="width:220px">
+                  <input type="text" id="block-ip-input" class="form-control glass-input" placeholder="1.2.3.4" />
+                  <button class="btn btn-danger btn-sm" onclick="blockIPManual()">Block</button>
+                </div>
+              </div>
+              <div id="blocked-ips-list">
+                <div class="text-muted text-center py-4">Loading…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /network -->
+
+      <!-- ─── RESPONSE ───────────────────────────────────────────────────── -->
+      <div id="view-response" class="view">
+        <div class="glass-card p-3">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">Automated Response Audit Log</h5>
+            <button class="btn btn-sm btn-outline-primary" onclick="loadActions()">
+              <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+            </button>
+          </div>
+          <div id="action-log-container">
+            <div class="text-muted text-center py-4">Loading…</div>
+          </div>
+        </div>
+      </div><!-- /response -->
+
+      <!-- ─── EMPLOYEES ──────────────────────────────────────────────────── -->
+      <div id="view-employees" class="view">
+        <div class="row g-3">
+          <div class="col-lg-8">
+            <div class="glass-card p-3">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Team Members / WireGuard Connections</h5>
+                <button class="btn btn-sm btn-success" onclick="sendSlackReport()">
+                  <i class="bi bi-slack me-1"></i>Send Security Report
+                </button>
+              </div>
+              <div id="employees-table-container">
+                <div class="text-muted text-center py-4">Loading team…</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="glass-card p-3">
+              <h5 class="mb-3">Add Member</h5>
+              <form id="add-employee-form">
+                <div class="mb-2">
+                  <label class="small text-muted">ID</label>
+                  <input type="text" id="emp-id" class="form-control form-control-sm glass-input" placeholder="EMP-01"
+                    required />
+                </div>
+                <div class="mb-2">
+                  <label class="small text-muted">Full Name</label>
+                  <input type="text" id="emp-name" class="form-control form-control-sm glass-input"
+                    placeholder="John Doe" required />
+                </div>
+                <div class="mb-2">
+                  <label class="small text-muted">Email</label>
+                  <input type="email" id="emp-email" class="form-control form-control-sm glass-input"
+                    placeholder="john@example.com" required />
+                </div>
+                <div class="mb-2">
+                  <label class="small text-muted">WireGuard Public Key</label>
+                  <input type="text" id="emp-pubkey" class="form-control form-control-sm glass-input"
+                    placeholder="Base64 public key" required />
+                </div>
+                <div class="mb-2">
+                  <label class="small text-muted">WireGuard IP (Optional)</label>
+                  <input type="text" id="emp-wg" class="form-control form-control-sm glass-input"
+                    placeholder="10.8.0.5" />
+                </div>
+                <div class="mb-3">
+                  <label class="small text-muted">Role</label>
+                  <select id="emp-role" class="form-select form-select-sm glass-input">
+                    <option value="Admin">Admin</option>
+                    <option value="Analyst">Analyst</option>
+                    <option value="Engineer">Engineer</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary w-100">Add Employee</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div><!-- /employees -->
+
+      <!-- ─── NOTIFICATIONS ─────────────────────────────────────────────── -->
+      <div id="view-notifications" class="view">
+        <div class="glass-card p-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+              <h5 class="mb-1">Security Notifications</h5>
+              <small class="text-muted" id="vpn-status-text">Checking VPN status...</small>
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-sm btn-outline-danger" id="clear-notif-btn" onclick="clearNotifications()">
+                <i class="bi bi-trash me-1"></i>Clear All
+              </button>
+              <button class="btn btn-sm btn-outline-primary" onclick="loadNotifications()">
+                <i class="bi bi-arrow-clockwise"></i>
+              </button>
+            </div>
+          </div>
+          <div id="notifications-container" class="notification-list">
+            <div class="text-muted text-center py-5">
+              <i class="bi bi-bell-slash d-block mb-3" style="font-size: 2rem; opacity: 0.3;"></i>
+              No new notifications.
+            </div>
+          </div>
+        </div>
+      </div><!-- /notifications -->
+
+    </main><!-- /main-content -->
+  </div><!-- /main-app -->
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+
+</html>

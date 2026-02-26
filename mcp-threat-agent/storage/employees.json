@@ -1,0 +1,29 @@
+[
+  {
+    "id": "EMP-001",
+    "name": "Jane Smith",
+    "email": "jane@example.com",
+    "public_key": "WIF7kWQebKaCx1dvSWHMDMl79twMc3iyNuKKsHMVYwE=",
+    "wireguard_ip": "10.8.0.3",
+    "role": "Engineer",
+    "status": "offline"
+  },
+  {
+    "id": "EMP-007",
+    "name": "James Bond",
+    "email": "007@mi6.gov.uk",
+    "public_key": "WIF7kWQebKaCx1dvSWHMDMl79twMc3iyNuKKsHMVYwE=",
+    "wireguard_ip": "10.8.0.2",
+    "role": "Analyst",
+    "status": "offline"
+  },
+  {
+    "id": "2",
+    "name": "BALAJI",
+    "email": "rajanbala39@gmail.com",
+    "public_key": "sjdd+vqEMG+tPsfWlctZ2pxBMJbdZzsXzCJ/biILKj0=",
+    "wireguard_ip": "10.8.0.4",
+    "role": "Admin",
+    "status": "offline"
+  }
+]

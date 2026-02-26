@@ -1,0 +1,39 @@
+Environment variable 'DISCORD_WEBHOOK_URL' is not set.
+Environment variable 'GENERIC_WEBHOOK_URL' is not set.
+Environment variable 'WEBHOOK_TOKEN' is not set.
+Environment variable 'WG_SERVER_ENDPOINT' is not set.
+Environment variable 'WG_CLIENT_PRIVATE_KEY' is not set.
+Environment variable 'WG_SERVER_PUBLIC_KEY' is not set.
+2026-02-24T09:49:37 [INFO] __main__ — Starting MCP-Threat-Agent...
+2026-02-24T09:49:37 [INFO] agent.collectors.system_metrics — [system_metrics] Initialising — performing initial psutil probe.
+2026-02-24T09:49:37 [WARNING] agent.collectors.log_collector — [log_collector] Log file not found: /var/log/fail2ban.log
+2026-02-24T09:49:37 [WARNING] agent.collectors.log_collector — [log_collector] Log file not found: /var/log/nginx/access.log
+2026-02-24T09:49:37 [WARNING] agent.collectors.log_collector — [log_collector] Log file not found: /var/log/nginx/error.log
+2026-02-24T09:49:37 [INFO] agent.collectors.log_collector — [log_collector] Watching directory: /var/log
+2026-02-24T09:49:37 [WARNING] agent.collectors.log_collector — [log_collector] Skipping missing log directory: /var/log/nginx
+2026-02-24T09:49:37 [WARNING] agent.collectors.log_collector — [log_collector] Skipping missing log directory: /var/log/nginx
+2026-02-24T09:49:37 [INFO] agent.collectors.log_collector — [log_collector] Watching directory: /root/.gemini/antigravity/scratch/ecommerce-demo/logs
+2026-02-24T09:49:37 [INFO] agent.collectors.log_collector — [log_collector] Watching 7 log path(s) in 2 directories.
+2026-02-24T09:49:37 [INFO] agent.collectors.network_monitor — [network_monitor] Network baseline captured.
+2026-02-24T09:49:37 [INFO] agent.correlation.context_engine — [context_correlator] Context correlation engine online.
+2026-02-24T09:49:37 [INFO] agent.detection.threat_scorer — [threat_scorer] Threat scorer online.
+2026-02-24T09:49:37 [INFO] agent.response.response_engine — [response_engine] Response engine online — mode: LIVE.
+2026-02-24T09:49:37 [INFO] agent.alerts.webhook_sender — [webhook_sender] Webhook sender online — 3 hook(s) configured.
+2026-02-24T09:49:37 [INFO] agent.alerts.internal_notification — [InternalNotification] Initialized with 0 notifications.
+2026-02-24T09:49:37 [INFO] agent.core — [mcp-threat-agent] All pipeline components started.
+2026-02-24T09:49:37 [INFO] agent.core — [mcp-threat-agent] Agent running — poll interval: 5s
+2026-02-24T09:49:39 [INFO] api.main — WS Client connected from 42.104.130.118 (VPN: False)
+2026-02-24T09:55:38 [WARNING] agent.response.response_engine — [response_engine] Executed: block_ip:10.20.30.1
+2026-02-24T09:55:38 [WARNING] agent.response.response_engine — [response_engine] Executed: block_ip:10.20.30.2
+2026-02-24T09:55:38 [WARNING] agent.response.response_engine — [response_engine] Executed: block_ip:10.20.30.3
+2026-02-24T09:55:38 [WARNING] agent.response.response_engine — [response_engine] Executed: block_ip:10.20.30.4
+2026-02-24T09:55:38 [WARNING] agent.response.response_engine — [response_engine] Executed: block_ip:10.20.30.5
+2026-02-24T09:56:53 [WARNING] agent.response.response_engine — [response_engine] Executed: block_ip:45.55.66.1
+2026-02-24T09:56:53 [WARNING] agent.response.response_engine — [response_engine] Executed: block_ip:45.55.66.2
+2026-02-24T09:56:53 [WARNING] agent.response.response_engine — [response_engine] Executed: block_ip:45.55.66.3
+2026-02-24T09:56:53 [WARNING] agent.response.response_engine — [response_engine] Executed: block_ip:45.55.66.4
+2026-02-24T09:56:53 [WARNING] agent.response.response_engine — [response_engine] Executed: block_ip:45.55.66.5
+2026-02-24T09:56:53 [WARNING] agent.response.response_engine — [response_engine] Executed: block_ip:45.55.66.6
+2026-02-24T09:56:53 [WARNING] agent.response.response_engine — [response_engine] Executed: block_ip:45.55.66.7
+2026-02-24T09:56:53 [WARNING] agent.response.response_engine — [response_engine] Executed: block_ip:45.55.66.8
+2026-02-24T09:57:33 [WARNING] agent.response.response_engine — [response_engine] Executed: block_ip:42.104.130.1

@@ -1,0 +1,45 @@
+2026-02-24 06:55:40,556 - INFO - 127.0.0.1 - "HEAD /" - 200 - Access
+2026-02-24 07:00:15,240 - INFO - 42.104.130.118 - "GET /" - 200 - Access
+2026-02-24 07:00:20,267 - INFO - 42.104.130.118 - "GET /login" - 200 - Access
+2026-02-24 07:00:20,574 - INFO - 42.104.130.118 - "GET /favicon.ico" - 200 - Access
+2026-02-24 07:00:27,606 - INFO - 42.104.130.118 - "POST /login" - 200 - Access
+2026-02-24 07:00:27,607 - WARNING - 42.104.130.118 - "POST /login" - 401 - authentication failure for user: admin
+2026-02-24 07:00:29,453 - INFO - 42.104.130.118 - "GET /" - 200 - Access
+2026-02-24 07:00:50,690 - INFO - 42.104.130.118 - "GET /" - 200 - Access
+2026-02-24 07:03:59,694 - INFO - 42.104.130.118 - "GET /" - 200 - Access
+2026-02-24 07:04:07,176 - INFO - 42.104.130.118 - "GET /" - 200 - Access
+2026-02-24 07:04:30,322 - INFO - 42.104.130.118 - "GET /" - 200 - Access
+2026-02-24 07:04:30,636 - INFO - 42.104.130.118 - "GET /0" - 200 - Access
+2026-02-24 07:05:33,662 - INFO - 127.0.0.1 - "GET /" - 200 - Access
+2026-02-24 07:05:33,681 - INFO - 127.0.0.1 - "GET /" - 200 - Access
+2026-02-24 07:05:33,694 - INFO - 127.0.0.1 - "GET /" - 200 - Access
+2026-02-24 07:05:33,712 - INFO - 127.0.0.1 - "POST /login" - 200 - Access
+2026-02-24 07:05:33,713 - WARNING - 127.0.0.1 - "POST /login" - 401 - authentication failure for user: admin
+2026-02-24 07:05:33,931 - INFO - 127.0.0.1 - "POST /login" - 200 - Access
+2026-02-24 07:05:33,932 - WARNING - 127.0.0.1 - "POST /login" - 401 - authentication failure for user: admin
+2026-02-24 07:05:34,147 - INFO - 127.0.0.1 - "POST /login" - 200 - Access
+2026-02-24 07:05:34,148 - WARNING - 127.0.0.1 - "POST /login" - 401 - authentication failure for user: admin
+2026-02-24 07:05:34,365 - INFO - 127.0.0.1 - "POST /login" - 200 - Access
+2026-02-24 07:05:34,366 - WARNING - 127.0.0.1 - "POST /login" - 401 - authentication failure for user: admin
+2026-02-24 07:05:34,582 - INFO - 127.0.0.1 - "POST /login" - 200 - Access
+2026-02-24 07:05:34,582 - WARNING - 127.0.0.1 - "POST /login" - 401 - authentication failure for user: admin
+2026-02-24 07:06:08,850 - INFO - 42.104.130.118 - "GET /" - 200 - Access
+2026-02-24 07:06:09,332 - INFO - 42.104.130.118 - "GET /0" - 200 - Access
+2026-02-24 07:14:23,291 - INFO - 127.0.0.1 - "GET /" - 200 - Access
+2026-02-24 07:14:23,306 - INFO - 127.0.0.1 - "GET /" - 200 - Access
+2026-02-24 07:14:23,317 - INFO - 127.0.0.1 - "GET /" - 200 - Access
+2026-02-24 07:14:23,327 - INFO - 127.0.0.1 - "POST /login" - 200 - Access
+2026-02-24 07:14:23,327 - WARNING - 127.0.0.1 - "POST /login" - 401 - authentication failure for user: admin
+2026-02-24 07:14:23,541 - INFO - 127.0.0.1 - "POST /login" - 200 - Access
+2026-02-24 07:14:23,542 - WARNING - 127.0.0.1 - "POST /login" - 401 - authentication failure for user: admin
+2026-02-24 07:14:23,756 - INFO - 127.0.0.1 - "POST /login" - 200 - Access
+2026-02-24 07:14:23,756 - WARNING - 127.0.0.1 - "POST /login" - 401 - authentication failure for user: admin
+2026-02-24 07:14:23,972 - INFO - 127.0.0.1 - "POST /login" - 200 - Access
+2026-02-24 07:14:23,972 - WARNING - 127.0.0.1 - "POST /login" - 401 - authentication failure for user: admin
+2026-02-24 07:14:24,193 - INFO - 127.0.0.1 - "POST /login" - 200 - Access
+2026-02-24 07:14:24,194 - WARNING - 127.0.0.1 - "POST /login" - 401 - authentication failure for user: admin
+2026-02-24 07:56:36,789 - INFO - 42.104.130.118 - "GET /" - 200 - Access
+2026-02-24 09:18:16,186 - INFO - 127.0.0.1 - "GET /" - 200 - Access
+2026-02-24 09:18:51,256 - INFO - 127.0.0.1 - "GET /" - 200 - Access
+2026-02-24 09:20:13,273 - INFO - 127.0.0.1 - "GET http://localhost:9000/?q=<script>alert(1)</script>" - 200 - Access
+2026-02-24 09:47:41 - WARNING - 1.2.3.4 - "POST /login" - 401 - authentication failure for user: admin

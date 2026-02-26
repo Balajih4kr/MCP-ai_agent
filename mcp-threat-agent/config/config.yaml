@@ -1,0 +1,145 @@
+# ============================================================
+#  MCP Threat Detection Agent – Master Configuration
+# ============================================================
+
+agent:
+  name: "mcp-threat-agent"
+  version: "1.0.0"
+  poll_interval: 5          # seconds between metric collection cycles
+  context_window: 300       # seconds of sliding context kept in memory
+  log_level: "INFO"
+
+# ── API Server ──────────────────────────────────────────────
+api:
+  host: "0.0.0.0"
+  port: 8000
+  secret_key: "${API_SECRET_KEY}"  # injected from env
+  jwt_algorithm: "HS256"
+  access_token_expire_minutes: 60
+
+# ── Dashboard ───────────────────────────────────────────────
+dashboard:
+  host: "0.0.0.0"
+  port: 8080
+  admin_username: "${DASHBOARD_USER}"
+  admin_password_hash: "${DASHBOARD_PASSWORD_HASH}"
+
+# ── Log Collection ──────────────────────────────────────────
+log_collection:
+  watch_paths:
+    - "/var/log/syslog"
+    - "/var/log/auth.log"
+    - "/var/log/kern.log"
+    - "/var/log/fail2ban.log"
+    - "/var/log/nginx/access.log"
+    - "/var/log/nginx/error.log"
+    - "/root/.gemini/antigravity/scratch/ecommerce-demo/logs/web_access.log"
+  patterns:
+    failed_login:    "Failed password|authentication failure|invalid credentials"
+    root_access:     "sudo|su -|COMMAND="
+    ssh_brute:       "Invalid user|Connection closed by"
+    privilege_esc:   "NOPASSWD|sudoedit"
+    web_xss:         "<script|alert\\(|onerror=|onload="
+    web_sqli:        "UNION SELECT|' OR '1'='1|--|DROP TABLE"
+    web_traversal:   "\\.\\./\\.\\./|/etc/passwd"
+    web_rce:         "system\\(|exec\\(|popen\\(|eval\\(|base64_decode"
+  batch_size: 100
+
+# ── Network Monitor ─────────────────────────────────────────
+network:
+  interfaces: ["eth0", "ens3", "wg0"]
+  baseline_window: 600      # seconds for baseline computation
+  thresholds:
+    pps_warning: 5000       # packets per second
+    pps_critical: 20000
+    conn_per_ip_warning: 50
+    conn_per_ip_critical: 200
+    port_scan_threshold: 20  # distinct ports from single IP/minute
+  blocked_ip_db: "/var/lib/mcp-agent/blocked_ips.db"
+
+# ── Threat Detection ────────────────────────────────────────
+detection:
+  isolation_forest:
+    n_estimators: 200
+    contamination: 0.05
+    max_samples: "auto"
+    random_state: 42
+  statistical:
+    zscore_threshold: 3.0
+    ewma_alpha: 0.1
+  scoring:
+    weights:
+      log_anomaly: 0.30
+      network_anomaly: 0.35
+      behavioral: 0.20
+      temporal: 0.15
+    critical_threshold: 0.80
+    high_threshold: 0.60
+    medium_threshold: 0.40
+
+# ── Automated Response ──────────────────────────────────────
+response:
+  enabled: true
+  dry_run: false            # set true to log actions without executing
+  actions:
+    kill_process:
+      enabled: true
+      min_threat_score: 0.85
+    block_ip:
+      enabled: true
+      min_threat_score: 0.70
+      ban_duration: 3600    # seconds
+      chain: "INPUT"
+    isolate_service:
+      enabled: true
+      min_threat_score: 0.90
+  whitelist_ips:
+    - "127.0.0.1"
+    - "10.8.0.1"            # WireGuard server
+  whitelist_processes:
+    - "sshd"
+    - "systemd"
+    - "agent"
+
+# ── Webhook Alerts ──────────────────────────────────────────
+webhooks:
+  - name: "slack"
+    url: "${SLACK_WEBHOOK_URL}"
+    min_severity: "HIGH"
+    enabled: true
+    timeout: 10
+  - name: "discord"
+    url: "${DISCORD_WEBHOOK_URL}"
+    min_severity: "MEDIUM"
+    enabled: false
+    timeout: 10
+  - name: "generic"
+    url: "${GENERIC_WEBHOOK_URL}"
+    min_severity: "CRITICAL"
+    enabled: false
+    timeout: 10
+    headers:
+      Authorization: "Bearer ${WEBHOOK_TOKEN}"
+
+# ── WireGuard VPN ───────────────────────────────────────────
+wireguard:
+  interface: "wg0"
+  config_path: "/etc/wireguard/wg0.conf"
+  server_endpoint: "${WG_SERVER_ENDPOINT}"
+  client_private_key: "${WG_CLIENT_PRIVATE_KEY}"
+  server_public_key: "${WG_SERVER_PUBLIC_KEY}"
+  allowed_ips: "10.8.0.0/24"
+  keepalive: 25
+
+# ── Context Memory ──────────────────────────────────────────
+context_memory:
+  max_events: 10000
+  retention_seconds: 3600
+  high_risk_ips_ttl: 86400
+  correlation_window: 60    # seconds for event clustering
+
+# ── Metrics Storage ─────────────────────────────────────────
+storage:
+  type: "sqlite"            # sqlite | postgresql | timescaledb
+  path: "/var/lib/mcp-agent/metrics.db"
+  retention_days: 30
